@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Controle de Entregas</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="container header-row">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟡</div>
+      <div class="brand-text">
+        <h1>Entregas</h1>
+        <p class="muted">Pedidos do dia</p>
+      </div>
+    </div>
+
+    <div class="header-actions toolbar">
+      <a href="./history.html" class="btn btn-ghost" aria-label="Abrir histórico">Histórico</a>
+
+      <div class="toolbar-sep" aria-hidden="true"></div>
+
+      <button id="btnExportCsv" class="btn btn-ghost" type="button">Exportar</button>
+      <button id="btnPrint" class="btn btn-ghost" type="button">Imprimir</button>
+
+      <button id="btnNew" class="btn btn-primary" type="button">+ Nova entrega</button>
+    </div>
+  </div>
+</header>
+
+<main class="container app-main">
+
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <h2>Resumo</h2>
+        <span class="pill">Hoje</span>
+      </div>
+
+      <div class="filters">
+        <select id="filterStatus" class="input" aria-label="Filtrar por status">
+          <option value="ALL">Todos status</option>
+          <option value="PENDING">Pendente</option>
+          <option value="IN_TRANSIT">Em rota</option>
+          <option value="DELIVERED">Entregue</option>
+          <option value="CANCELED">Cancelada</option>
+        </select>
+
+        <select id="filterSeller" class="input" aria-label="Filtrar por responsável">
+          <option value="ALL">Todos responsáveis</option>
+        </select>
+
+        <input
+          id="search"
+          class="input"
+          aria-label="Buscar entregas"
+          placeholder="Buscar cliente, bairro, telefone, vendedor… ex: bairro:centro tel:6799"
+        />
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <h2>Lista</h2>
+        <span class="muted small">Somente hoje</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Endereço</th>
+            <th>Status</th>
+            <th>Pedido</th>
+            <th>Pagamento</th>
+            <th>Criada em</th>
+            <th class="right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="deliveriesTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="emptyState" class="empty hidden">
+      <div class="empty-hero" aria-hidden="true">📦</div>
+      <p class="empty-title">Nenhuma entrega hoje</p>
+      <p class="muted">Crie sua primeira entrega do dia e acompanhe o status em tempo real.</p>
+      <button class="btn btn-primary" type="button" id="btnEmptyNew">+ Nova entrega</button>
+    </div>
+  </section>
+
+  <!-- Modal principal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Nova entrega</h3>
+        <button id="btnCloseModal" class="btn btn-ghost" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <form id="deliveryForm" class="modal-body" autocomplete="off">
+        <input type="hidden" name="id" />
+
+        <div class="grid">
+          <label class="field">
+            <span>Cliente</span>
+            <input name="customer" class="input" required maxlength="60" autocomplete="name" />
+          </label>
+
+          <label class="field">
+            <span>Telefone</span>
+            <input name="phone" class="input" inputmode="tel" maxlength="20" autocomplete="tel" />
+          </label>
+
+          <label class="field">
+            <span>Valor do pedido (R$)</span>
+            <input name="value" class="input" inputmode="decimal" placeholder="19,90" />
+          </label>
+
+          <label class="field">
+            <span>Responsável da venda</span>
+            <input name="seller" class="input" maxlength="50" autocomplete="organization" />
+          </label>
+
+          <label class="field grid-span-2">
+            <span>Rua</span>
+            <input name="street" class="input" required autocomplete="address-line1" />
+          </label>
+
+          <label class="field">
+            <span>Nº</span>
+            <input name="number" class="input" required inputmode="numeric" />
+          </label>
+
+          <label class="field">
+            <span>Bairro</span>
+            <input name="neighborhood" class="input" required />
+          </label>
+
+          <label class="field">
+            <span>Cidade</span>
+            <input name="city" class="input" required autocomplete="address-level2" />
+          </label>
+
+          <label class="field field-uf">
+            <span>UF</span>
+            <input name="uf" class="input" required maxlength="2" inputmode="text" />
+          </label>
+
+          <label class="field">
+            <span>Forma de pagamento</span>
+            <select name="paymentMethod" class="input">
+              <option value="CASH">Dinheiro</option>
+              <option value="PIX">Pix</option>
+              <option value="CARD">Cartão</option>
+              <option value="TRANSFER">Transferência</option>
+              <option value="OTHER">Outro</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Status</span>
+            <select name="status" class="input">
+              <option value="PENDING">Pendente</option>
+              <option value="IN_TRANSIT">Em rota</option>
+              <option value="DELIVERED">Entregue</option>
+              <option value="CANCELED">Cancelada</option>
+            </select>
+          </label>
+
+          <label class="field grid-span-2">
+            <span>Observações</span>
+            <textarea name="notes" class="input textarea" rows="3" maxlength="400"></textarea>
+          </label>
+
+          <div class="field grid-span-2">
+            <span class="muted">Histórico de status</span>
+            <div id="historyBox" class="history-box muted">—</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnCancel" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal histórico (do pedido) -->
+  <div id="historyBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal modal-history" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="modal-header">
+        <h3 id="historyTitle">Histórico</h3>
+        <button id="btnCloseHistory" class="btn btn-ghost" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="historyMeta" class="history-meta muted"></div>
+        <div id="historyContent" class="history-timeline"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnOkHistory" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
